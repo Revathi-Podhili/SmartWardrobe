@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - Smart Wardrobe\</title>
+
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'wardrobe/register.css' %}">
+
+
+</head>
+
+<body>
+
+
+<main class="register-card">
+
+    <h1>Create Your Account</h1>
+    <p class="subtitle">Join Smart Wardrobe and organize your style!</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+
+</main>
+
+
+</body>
+</html>

@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Wardrobe</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'wardrobe/style.css' %}">
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">Smart Wardrobe</div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_wardrobe' %}">My Wardrobe</a>
+                <a href="{% url 'outfit_suggestions' %}">
+                    Outfit Suggestions
+                </a>
+
+                <span>Hi, {{ user.username }}</span>
+
+                <a href="{% url 'logout' %}" class="nav-btn logout-btn">
+                    Logout
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}" class="nav-btn">
+                    Register
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="dashboard-hero">
+        <div class="hero-content">
+
+            <span class="hero-tag">YOUR DIGITAL FASHION SPACE</span>
+
+            {% if user.is_authenticated %}
+
+                <h1>Welcome back, {{ user.username }}!</h1>
+
+                <p>
+                    Your wardrobe, your style, your possibilities.
+                    Discover new combinations using clothes you already own.
+                </p>
+
+                <a href="{% url 'upload_clothes' %}"
+                   class="dashboard-primary-btn">
+                    + Upload Clothes
+                </a>
+
+                <a href="{% url 'outfit_suggestions' %}"
+                   class="dashboard-primary-btn">
+                    ✨ AI Outfit Suggestions
+                </a>
+
+            {% else %}
+
+                <h1>Your Personal Smart Wardrobe</h1>
+
+                <p>
+                    Organize your clothes, discover outfit combinations
+                    and make the most of your existing wardrobe.
+                </p>
+
+                <a href="{% url 'register' %}"
+                   class="dashboard-primary-btn">
+                    Get Started
+                </a>
+
+                <p class="dashboard-login-text">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Login here</a>
+                </p>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <!-- Wardrobe Summary -->
+    {% if user.is_authenticated %}
+
+    <section class="wardrobe-summary">
+
+        <h2>Your Wardrobe at a Glance</h2>
+
+        <p>See what is currently in your digital wardrobe.</p>
+
+
+        <!-- Summary Cards -->
+        <div class="summary-container">
+
+            <div class="summary-card">
+                <h3>Total Clothes</h3>
+                <span>{{ total_clothes }}</span>
+                <p>Items in your wardrobe</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Categories</h3>
+                <span>{{ category_counts|length }}</span>
+                <p>Different clothing types</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Recent Uploads</h3>
+                <span>{{ recent_clothes|length }}</span>
+                <p>Latest clothing items</p>
+            </div>
+
+        </div>
+
+
+        <!-- Recently Added Clothes -->
+        {% if recent_clothes %}
+
+            <h3 class="recent-heading">
+                Recently Added Clothes
+            </h3>
+
+            <div class="recent-clothes-container">
+
+                {% for item in recent_clothes %}
+
+                    <div class="recent-clothing-card">
+
+                        <img src="{{ item.image.url }}"
+                             alt="{{ item.category }}">
+
+                        <h4>{{ item.category }}</h4>
+
+                        <p>{{ item.color }}</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Clothing Categories -->
+        <h3 class="recent-heading">
+            Clothing Categories
+        </h3>
+
+        <div class="category-summary">
+
+            {% for category in category_counts %}
+
+                <div class="category-item">
+
+                    <strong>{{ category.category }}</strong>
+
+                    <span>
+                        {{ category.total }}
+
+                        {% if category.total == 1 %}
+                            item
+                        {% else %}
+                            items
+                        {% endif %}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <p>No clothes uploaded yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Category Charts -->
+        <div class="chart-section">
+
+            <h3 class="recent-heading">
+                Wardrobe Category Distribution
+            </h3>
+
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+
+            <h3 class="recent-heading">
+                Clothing Count by Category
+            </h3>
+
+            <div class="bar-chart-container">
+                <canvas id="categoryBarChart"></canvas>
+            </div>
+
+        </div>
+
+        {{ category_chart_data|json_script:"category-data" }}
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- How It Works -->
+    <section class="dashboard-how-it-works">
+
+        <h2>How Smart Wardrobe Works</h2>
+
+        <div class="dashboard-steps">
+
+            <div>
+                <span>01</span>
+                <h3>Upload</h3>
+                <p>Upload photos of your existing clothes.</p>
+            </div>
+
+            <div>
+                <span>02</span>
+                <h3>Organize</h3>
+                <p>AI detects clothing categories and colors.</p>
+            </div>
+
+            <div>
+                <span>03</span>
+                <h3>Discover</h3>
+                <p>Generate outfit suggestions for different occasions.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <p>© 2026 Smart Wardrobe. All Rights Reserved.</p>
+    </footer>
+
+
+    <!-- Chart.js -->
+    {% if user.is_authenticated %}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        const categoryData = JSON.parse(
+            document.getElementById('category-data').textContent
+        );
+
+        const labels = categoryData.map(item => item.category);
+        const values = categoryData.map(item => item.total);
+
+
+        // Reusable function for chart clicks
+        function openCategory(elements) {
+
+            if (elements.length > 0) {
+
+                const index = elements[0].index;
+                const category = labels[index];
+
+                window.location.href =
+                    "{% url 'my_wardrobe' %}?category=" +
+                    encodeURIComponent(category);
+            }
+        }
+
+
+        // Doughnut Chart
+        const ctx = document.getElementById('categoryChart');
+
+        new Chart(ctx, {
+
+            type: 'doughnut',
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    data: values,
+
+                    backgroundColor: [
+                        '#9b5de5',
+                        '#f15bb5',
+                        '#00bbf9',
+                        '#fee440',
+                        '#00f5d4'
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                onClick: function(event, elements) {
+                    openCategory(elements);
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: 'bottom'
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // Bar Chart
+        const barCtx = document.getElementById('categoryBarChart');
+
+        new Chart(barCtx, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    label: 'Number of Clothes',
+
+                    data: values,
+
+                    backgroundColor: [
+                        '#9b5de5',
+                        '#f15bb5',
+                        '#00bbf9',
+                        '#fee440',
+                        '#00f5d4'
+                    ],
+
+                    borderRadius: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                onClick: function(event, elements) {
+                    openCategory(elements);
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            stepSize: 1
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+    {% endif %}
+
+</body>
+</html>

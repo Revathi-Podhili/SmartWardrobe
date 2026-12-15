@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Clothes - Smart Wardrobe</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'wardrobe/style.css' %}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Smart Wardrobe</div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'my_wardrobe' %}">My Wardrobe</a>
+            <a href="{% url 'logout' %}" class="nav-btn logout-btn">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <section class="upload-section">
+
+        <div class="upload-container">
+
+            <h1>Edit Clothing</h1>
+
+            <p>Update your clothing details.</p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="main-btn">
+                    Save Changes
+                </button>
+
+            </form>
+
+            <a href="{% url 'my_wardrobe' %}" class="back-link">
+                Back to My Wardrobe
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>
